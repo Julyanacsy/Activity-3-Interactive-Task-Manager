@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Task Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5dc; 
+      margin: 0;
+      padding: 20px;
+      color: #2e4d2e; 
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #355e3b; 
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+    .controls div {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 700px;
+    }
+    .controls input, 
+    .controls select, 
+    .controls button {
+      padding: 10px;
+      border: 1px solid #8fbc8f;
+      border-radius: 5px;
+      background: #ffffff;
+      font-size: 14px;
+    }
+    input, select {
+      flex: 1;
+    }
+    button {
+      cursor: pointer;
+      background: #a8d5a2; 
+      color: #2e4d2e;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background: #90c78a;
+    }
+    button:active {
+      background: #6ca76a; 
+      transform: scale(0.95);
+    }
+   
+    .board {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+      gap: 15px;
+    }
+    .column {
+      background: #fff;
+      border: 2px solid #a8d5a2;
+      border-radius: 8px;
+      padding: 10px;
+      width: 30%;
+      min-height: 200px;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+    }
+    .column h2 {
+      text-align: center;
+      color: #355e3b;
+    }
+    .task {
+      background: #e9f7ef;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .low { border-left: 5px solid #6ca76a; }
+    .medium { border-left: 5px solid #d4c25c; }
+    .high { border-left: 5px solid #d95f5f; }
+  </style>
+</head>
+<body>
+  <h1>Interactive Task Manager</h1>
+
+  <div class="controls">
+
+    <div>
+      <input type="text" id="searchInput" placeholder="Search tasks">
+      <button onclick="clearSearch()">Clear</button>
+    </div>
+
+    <div>
+      <input type="text" id="taskInput" placeholder="New task">
+      <select id="priority">
+        <option value="low">Low Priority</option>
+        <option value="medium">Medium Priority</option>
+        <option value="high">High Priority</option>
+      </select>
+      <button onclick="addTask()">Add Task</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="column" id="todo">
+      <h2>To Do</h2>
+    </div>
+    <div class="column" id="inprogress">
+      <h2>In Progress</h2>
+    </div>
+    <div class="column" id="done">
+      <h2>Done</h2>
+    </div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const prioritySelect = document.getElementById('priority');
+    const searchInput = document.getElementById('searchInput');
+    const todo = document.getElementById('todo');
+    const inprogress = document.getElementById('inprogress');
+    const done = document.getElementById('done');
+
+    function addTask() {
+      if (taskInput.value.trim() === "") return;
+
+      let task = document.createElement('div');
+      task.className = 'task ' + prioritySelect.value;
+      task.textContent = taskInput.value;
+
+      task.onclick = () => {
+        if (task.parentElement.id === "todo") inprogress.appendChild(task);
+        else if (task.parentElement.id === "inprogress") done.appendChild(task);
+        else if (task.parentElement.id === "done") todo.appendChild(task);
+      };
+
+      todo.appendChild(task);
+      taskInput.value = "";
+    }
+
+    searchInput.addEventListener("input", () => {
+      let term = searchInput.value.toLowerCase();
+      document.querySelectorAll(".task").forEach(task => {
+        task.style.display = task.textContent.toLowerCase().includes(term) ? "block" : "none";
+      });
+    });
+
+    function clearSearch() {
+      searchInput.value = "";
+      document.querySelectorAll(".task").forEach(task => task.style.display = "block");
+    }
+  </script>
+</body>
+</html>
